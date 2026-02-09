@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <link rel="stylesheet" href="./clear_continue_ calculator.css">
+</head>
+
+<body>
+    <div class="container" id="closeWindow">
+        <div class="top">
+            <div style="padding: 0px;">&#128421</div>
+            <div class="calc">Calculator</div>
+            <div class="font" id="margin">
+                <div class="reduce" onclick="exit()">&#9866</div>
+                <div class="reduce" onclick="fix()" id="zoom_fix">&#9744</div>
+                <div id="aaa" class="Exit" onclick="exit()">&#10006</div>
+            </div>
+        </div>
+        <div class="calNamePart">
+            <div class="setCatigery">&#9776</div>
+            <div class="catigery">Programmer</div>
+        </div>
+        <div class="addition" id="add">0</div>
+        <div class="calPart">
+            <div id="display" style="font-size: 110px;">0</div>
+        </div>
+        <div class="operator">
+            <p>HEX</p>
+            <code>0</code>
+        </div>
+        <div class="operator">
+            <p>DEC</p>
+            <code>0</code>
+        </div>
+        <div class="operator">
+            <p>OCT</p>
+            <code>0</code>
+        </div>
+        <div class="operator">
+            <p>BIN</p>
+            <code style="margin-left: 38px !important;">0</code>
+        </div>
+        <div class="setPart">
+            <div class="center">
+                <div class="setPartItem" style="font-size: 40px !important;">&#9756</div>
+            </div>
+            <div class="center">
+                <div class="setPartItem" style="font-size: 40px !important;">&#9755</div>
+            </div>
+            <div class="center" style="flex-grow: 4.2 !important;">
+                <div class="setPartItem">DWORD</div>
+            </div>
+            <div class="center">
+                <div class="setPartItem">MS</div>
+            </div>
+            <div class="center">
+                <div class="setPartItem">M&#8910</div>
+            </div>
+        </div>
+        <div class="line"></div>
+        <div class="BitChoose">
+            <div class="BitSet">
+                <div style="font-size: 30px;">&#8738</div>
+                <div style="margin-left: 6px; font-size: 17px;">Bitwise</div>
+                <div style="margin-left: 10px; font-size: 15px;">&#8744</div>
+            </div>
+            <div class="BitSet" id="">
+                <div style="font-size: 20px;">&#8823</div>
+                <p style="margin-left: 5px; font-size:17px;">BitShift</p>
+                <div style="margin-left: 10px; font-size: 15px;">&#8744</div>
+            </div>
+        </div>
+        <div class="numberPan">
+            <div class="Middle" data-k="A">A</div>
+            <div class="week" data-k="LSH">&lt;&lt;</div>
+            <div class="week" data-k="RSH">&gt;&gt;</div>
+            <div class="week" data-k="C" onclick="clean_btn()" id="change">C</div>
+            <div class="week" data-k="DEL" onclick="eraser()">⌫</div>
+            <div class="Middle" data-k="B">B</div>
+            <div class="week" data-k="(">(</div>
+            <div class="week" data-k=")">)</div>
+            <div class="week" data-k="%">%</div>
+            <div class="week" data-k="/" onclick="operator_btn(event)" >÷</div>
+            <div class="Middle" data-k="C">C</div>
+            <div class="strong" data-k="7" onclick="getNumber_btn(event)">7</div>
+            <div class="strong" data-k="8" onclick="getNumber_btn(event)">8</div>
+            <div class="strong" data-k="9" onclick="getNumber_btn(event)">9</div>
+            <div class="week" data-k="*" onclick="operator_btn(event)" >×</div>
+            <div class="Middle" data-k="D">D</div>
+            <div class="strong" data-k="4" onclick="getNumber_btn(event)">4</div>
+            <div class="strong" data-k="5" onclick="getNumber_btn(event)">5</div>
+            <div class="strong" data-k="6" onclick="getNumber_btn(event)">6</div>
+            <div class="week" data-k="-" onclick="operator_btn(event)" >−</div>
+            <div class="Middle" data-k="E">E</div>
+            <div class="strong" data-k="1" onclick="getNumber_btn(event)">1</div>
+            <div class="strong"data-k="2" onclick="getNumber_btn(event)">2</div>
+            <div class="strong"data-k="3" onclick="getNumber_btn(event)">3</div>
+            <div class="week" data-k="+" onclick="operator_btn(event)" >+</div>
+            <div class="Middle" data-k="F">F</div>
+            <div class="strong" data-k="NEG">+/-</div>
+            <div class="strong" data-k="0" onclick="getNumber_btn(event)">0</div>
+            <div class="Middle" data-k="DOT" onclick="getNumber_btn(event)">.</div>
+            <div class="ResultTag" data-k="=" onclick="displayResult()" >=</div>
+        </div>
+    </div>
+</body>
+<script src="./clear_continue_ calculator.js"></script>
+
+</html>

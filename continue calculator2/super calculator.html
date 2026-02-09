@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <link rel="stylesheet" href="./super.css">
+</head>
+
+<body>
+    <div class="container" id="for_close">
+        <div class="top">
+            <div style="padding: 0px;">&#128421</div>
+            <div class="calc">Calculator</div>
+            <div class="font" id="margin">
+                <div class="reduce" onclick="exit()">&#9866</div>
+                <div class="zoom" onclick="fix()" id="zoom_fix">&#9744</div>
+                <div id="aaa" class="Exit" onclick="exit()">&#10006</div>
+            </div>
+        </div>
+        <div class="cal_name_part">
+            <div class="set_catigery">&#9776</div>
+            <div class="catigery">Programmer</div>
+        </div>
+        <div class="addition" id="add">0</div>
+        <div class="cal_part">
+            <div id="display" style="font-size: 90px;">0</div>
+        </div>
+        <div class="operator">
+            <p>HEX</p>
+            <code>0</code>
+        </div>
+        <div class="operator">
+            <p>DEC</p>
+            <code>0</code>
+        </div>
+        <div class="operator">
+            <p>OCT</p>
+            <code>0</code>
+        </div>
+        <div class="operator">
+            <p>BIN</p>
+            <code style="margin-left: 38px !important;">0</code>
+        </div>
+        <div class="set_part">
+            <div class="center">
+                <div class="set_part_item" style="font-size: 40px !important;">&#9756</div>
+            </div>
+            <div class="center">
+                <div class="set_part_item" style="font-size: 40px !important;">&#9755</div>
+            </div>
+            <div class="center" style="flex-grow: 4.2 !important;">
+                <div class="set_part_item">DWORD</div>
+            </div>
+            <div class="center">
+                <div class="set_part_item">MS</div>
+            </div>
+            <div class="center">
+                <div class="set_part_item">M&#8910</div>
+            </div>
+        </div>
+        <div class="line"></div>
+        <div class="Bit_choose">
+            <div class="Bit_set">
+                <div style="font-size: 30px;">&#8738</div>
+                <div style="margin-left: 6px; font-size: 17px;">Bitwise</div>
+                <div style="margin-left: 10px; font-size: 15px;">&#8744</div>
+            </div>
+            <div class="Bit_set" id="">
+                <div style="font-size: 20px;">&#8823</div>
+                <p style="margin-left: 5px; font-size:17px;">BitShift</p>
+                <div style="margin-left: 10px; font-size: 15px;">&#8744</div>
+            </div>
+        </div>
+        <div class="number_pan">
+            <div class="md">A</div>
+            <div class="week">&#8810</div>
+            <div class="week">&#8811</div>
+            <div class="week" onclick="clean()" id="change">C</div>
+            <div class="week" onclick="eraser()">⌫</div>
+            <div class="md">B</div>
+            <div class="week">(</div>
+            <div class="week">)</div>
+            <div class="week">%</div>
+            <div class="week" onclick="divide(event)" >/</div>
+            <div class="md">C</div>
+            <div class="strong" onclick="number(event)">7</div>
+            <div class="strong" onclick="number(event)">8</div>
+            <div class="strong" onclick="number(event)">9</div>
+            <div class="week" onclick="times(event)" >&#10006</div>
+            <div class="md">D</div>
+            <div class="strong" onclick="number(event)">4</div>
+            <div class="strong" onclick="number(event)">5</div>
+            <div class="strong" onclick="number(event)">6</div>
+            <div class="week" onclick="minus(event)" >&#9866</div>
+            <div class="md">E</div>
+            <div class="strong" onclick="number(event)">1</div>
+            <div class="strong" onclick="number(event)">2</div>
+            <div class="strong" onclick="number(event)">3</div>
+            <div class="week" onclick="plus(event)" >+</div>
+            <div class="md">F</div>
+            <div class="strong">+/-</div>
+            <div class="strong" onclick="number(event)">0</div>
+            <div class="md" onclick="number(event)">.</div>
+            <div class="ResultTag" onclick="displayResult()" >=</div>
+        </div>
+    </div>
+</body>
+<script src="./super.js"></script>
+
+</html>

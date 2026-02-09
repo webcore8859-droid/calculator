@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Programmer Calculator</title>
+  <style>
+    :root{
+      --bg:#0f1114;
+      --panel:#15181d;
+      --panel2:#0f1318;
+      --key:#2a2f36;
+      --key2:#232831;
+      --keyOp:#2c323a;
+      --accent:#ff6a3d;
+      --text:#e9eef6;
+      --muted:#a5afbd;
+      --muted2:#7f8a9b;
+      --line:rgba(255,255,255,.08);
+      --shadow:0 20px 60px rgba(0,0,0,.45);
+      --radius:16px;
+    }
+
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,#0b0d10, #0f1114);
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      color:var(--text);
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      padding:18px;
+    }
+
+    .app{
+      width:min(980px,100%);
+      background:var(--bg);
+      border:1px solid var(--line);
+      border-radius:22px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    /* Faux title bar */
+    .titlebar{
+      height:40px;
+      display:flex;
+      align-items:center;
+      padding:0 14px;
+      gap:10px;
+      background:#0b0d10;
+      border-bottom:1px solid var(--line);
+      color:var(--muted);
+      font-size:13px;
+      user-select:none;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:50%;
+      background:rgba(255,255,255,.18);
+    }
+
+    .content{
+      display:grid;
+      grid-template-columns: 240px 1fr;
+      min-height:620px;
+    }
+
+    /* Left base panel */
+    .left{
+      background:var(--panel2);
+      border-right:1px solid var(--line);
+      padding:16px 14px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .header{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:6px 4px 2px;
+    }
+    .burger{
+      width:28px;height:28px;
+      border-radius:10px;
+      display:grid;
+      place-items:center;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      cursor:pointer;
+      user-select:none;
+    }
+    .burger span{
+      width:14px;height:2px;background:var(--muted);
+      display:block; position:relative;
+    }
+    .burger span::before,.burger span::after{
+      content:""; position:absolute; left:0; width:14px; height:2px; background:var(--muted);
+    }
+    .burger span::before{ top:-5px; }
+    .burger span::after{ top:5px; }
+
+    .modeTitle{
+      font-size:22px;
+      font-weight:650;
+      letter-spacing:.2px;
+    }
+
+    .bases{
+      margin-top:6px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .baseRow{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      padding:8px 10px;
+      border-radius:12px;
+      border:1px solid transparent;
+      cursor:pointer;
+      user-select:none;
+    }
+    .baseRow:hover{
+      background:rgba(255,255,255,.03);
+      border-color:rgba(255,255,255,.06);
+    }
+    .baseRow.active{
+      background:rgba(255,106,61,.10);
+      border-color:rgba(255,106,61,.35);
+    }
+    .baseLabel{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:var(--muted);
+      font-weight:650;
+      font-size:12px;
+      letter-spacing:.9px;
+    }
+    .tick{
+      width:3px;height:14px;border-radius:3px;
+      background:transparent;
+    }
+    .baseRow.active .tick{ background:var(--accent); }
+    .baseVal{
+      color:var(--text);
+      font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:13px;
+      opacity:.95;
+      padding-left:8px;
+      text-align:right;
+      max-width:135px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    /* Right main */
+    .right{
+      background:var(--bg);
+      padding:14px 14px 16px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .topRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:4px 2px;
+    }
+
+    .wordSize{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .pillGroup{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .pill{
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      cursor:pointer;
+      user-select:none;
+      font-weight:650;
+      letter-spacing:.2px;
+    }
+    .pill.active{
+      border-color:rgba(255,106,61,.45);
+      background:rgba(255,106,61,.10);
+      color:var(--text);
+    }
+
+    .display{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px 16px;
+      min-height:132px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:10px;
+      overflow:hidden;
+    }
+    .expr{
+      color:var(--muted2);
+      font-size:14px;
+      text-align:right;
+      min-height:18px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .value{
+      text-align:right;
+      font-size:64px;
+      font-weight:750;
+      line-height:1;
+      letter-spacing:.5px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .toolRow{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      color:var(--muted);
+      font-size:13px;
+      padding:0 2px;
+      flex-wrap:wrap;
+    }
+    .toolSel{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .toolBtn{
+      padding:7px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      cursor:pointer;
+      user-select:none;
+      font-weight:650;
+    }
+
+    .keypad{
+      margin-top:4px;
+      display:grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap:10px;
+      flex:1;
+    }
+
+    button.key{
+      border:none;
+      border-radius:16px;
+      padding:16px 10px;
+      font-size:18px;
+      font-weight:650;
+      color:var(--text);
+      background:var(--key);
+      cursor:pointer;
+      user-select:none;
+      transition:transform .05s ease, filter .12s ease, background .12s ease, opacity .12s ease;
+      min-height:54px;
+    }
+    button.key:hover{ filter:brightness(1.07); }
+    button.key:active{ transform:scale(.985); }
+    button.key.secondary{ background:var(--key2); color:var(--muted); }
+    button.key.op{ background:var(--keyOp); }
+    button.key.equal{ background:var(--accent); color:#0b0d10; }
+    button.key:disabled{
+      opacity:.35;
+      cursor:not-allowed;
+      filter:none;
+    }
+
+    /* Responsive */
+    @media (max-width: 860px){
+      .content{ grid-template-columns: 1fr; }
+      .left{ border-right:none; border-bottom:1px solid var(--line); }
+      .value{ font-size:52px; }
+      .keypad{ grid-template-columns: repeat(4, 1fr); }
+      .hideOnMobile{ display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="titlebar">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      <div style="margin-left:8px;">Calculator</div>
+    </div>
+
+    <div class="content">
+      <!-- LEFT -->
+      <aside class="left">
+        <div class="header">
+          <div class="burger" title="Menu"><span></span></div>
+          <div class="modeTitle">Programmer</div>
+        </div>
+
+        <div class="bases" id="bases">
+          <div class="baseRow active" data-base="16">
+            <div class="baseLabel"><span class="tick"></span>HEX</div>
+            <div class="baseVal" id="valHex">0</div>
+          </div>
+          <div class="baseRow" data-base="10">
+            <div class="baseLabel"><span class="tick"></span>DEC</div>
+            <div class="baseVal" id="valDec">0</div>
+          </div>
+          <div class="baseRow" data-base="8">
+            <div class="baseLabel"><span class="tick"></span>OCT</div>
+            <div class="baseVal" id="valOct">0</div>
+          </div>
+          <div class="baseRow" data-base="2">
+            <div class="baseLabel"><span class="tick"></span>BIN</div>
+            <div class="baseVal" id="valBin">0</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT -->
+      <main class="right">
+        <div class="topRow">
+          <div class="wordSize">
+            <span class="hideOnMobile" style="opacity:.8;">Word size</span>
+            <div class="pillGroup" id="wordSizes">
+              <div class="pill active" data-bits="64">QWORD</div>
+              <div class="pill" data-bits="32">DWORD</div>
+              <div class="pill" data-bits="16">WORD</div>
+              <div class="pill" data-bits="8">BYTE</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="display">
+          <div class="expr" id="expr"></div>
+          <div class="value" id="display">0</div>
+        </div>
+
+        <div class="toolRow">
+          <div class="toolSel">
+            <div class="toolBtn" data-op="AND">Bitwise</div>
+            <div class="toolBtn" data-op="LSH">Bit shift</div>
+          </div>
+          <div style="margin-left:auto; opacity:.75;" id="maskInfo">Unsigned 64-bit</div>
+        </div>
+
+        <div class="keypad" id="keys">
+          <!-- Column 1 (Hex letters like Windows) -->
+          <button class="key" data-k="A">A</button>
+          <button class="key secondary" data-k="LSH">&lt;&lt;</button>
+          <button class="key secondary" data-k="RSH">&gt;&gt;</button>
+          <button class="key secondary" data-k="CE">CE</button>
+          <button class="key secondary" data-k="DEL">⌫</button>
+
+          <button class="key" data-k="B">B</button>
+          <button class="key secondary" data-k="(">(</button>
+          <button class="key secondary" data-k=")">)</button>
+          <button class="key secondary" data-k="%">%</button>
+          <button class="key op" data-k="/">÷</button>
+
+          <button class="key" data-k="C">C</button>
+          <button class="key" data-k="7">7</button>
+          <button class="key" data-k="8">8</button>
+          <button class="key" data-k="9">9</button>
+          <button class="key op" data-k="*">×</button>
+
+          <button class="key" data-k="D">D</button>
+          <button class="key" data-k="4">4</button>
+          <button class="key" data-k="5">5</button>
+          <button class="key" data-k="6">6</button>
+          <button class="key op" data-k="-">−</button>
+
+          <button class="key" data-k="E">E</button>
+          <button class="key" data-k="1">1</button>
+          <button class="key" data-k="2">2</button>
+          <button class="key" data-k="3">3</button>
+          <button class="key op" data-k="+">+</button>
+
+          <button class="key" data-k="F">F</button>
+          <button class="key secondary" data-k="NEG">+/-</button>
+          <button class="key" data-k="0">0</button>
+          <button class="key secondary" data-k="NOT">NOT</button>
+          <button class="key equal" data-k="=">=</button>
+
+          <!-- Extra row (bitwise) - shown on wider screens nicely, but works on mobile too -->
+          <button class="key secondary" data-k="AND">AND</button>
+          <button class="key secondary" data-k="OR">OR</button>
+          <button class="key secondary" data-k="XOR">XOR</button>
+          <button class="key secondary" data-k="CLR">AC</button>
+          <button class="key secondary" disabled></button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // ---------- State ----------
+    const displayEl = document.getElementById("display");
+    const exprEl = document.getElementById("expr");
+
+    const valHex = document.getElementById("valHex");
+    const valDec = document.getElementById("valDec");
+    const valOct = document.getElementById("valOct");
+    const valBin = document.getElementById("valBin");
+
+    const basesEl = document.getElementById("bases");
+    const wordSizesEl = document.getElementById("wordSizes");
+    const keysEl = document.getElementById("keys");
+    const maskInfoEl = document.getElementById("maskInfo");
+
+    const state = {
+      base: 16,            // 16/10/8/2
+      bits: 64,            // word size
+      input: "0",          // current number typed (string in current base)
+      tokens: [],          // expression tokens
+      justEvaluated: false
+    };
+
+    const DIGITS = "0123456789ABCDEF";
+
+    // ---------- Helpers ----------
+    function clampToWord(n) {
+      // Unsigned mask by word size
+      const bits = BigInt(state.bits);
+      const mask = (1n << bits) - 1n;
+      return n & mask;
+    }
+
+    function toBigIntFromBase(str, base) {
+      let s = (str || "0").trim().toUpperCase();
+      if (s === "") s = "0";
+      // We treat input as unsigned number for programmer calc (masked anyway)
+      let v = 0n;
+      const b = BigInt(base);
+      for (const ch of s) {
+        const idx = DIGITS.indexOf(ch);
+        if (idx < 0 || idx >= base) throw new Error("Invalid digit");
+        v = v * b + BigInt(idx);
+      }
+      return v;
+    }
+
+    function formatInBase(n, base) {
+      const v = clampToWord(n);
+      if (v === 0n) return "0";
+
+      if (base === 10) return v.toString(10);
+      if (base === 16) return v.toString(16).toUpperCase();
+      if (base === 8) return v.toString(8);
+      if (base === 2) {
+        // group bits like Windows-ish: 0001 0101 etc
+        const bits = state.bits;
+        let bin = v.toString(2);
+        // pad to word boundary (optional)
+        // keep it readable: group by 4
+        const pad = (4 - (bin.length % 4)) % 4;
+        bin = "0".repeat(pad) + bin;
+        return bin.replace(/(.{4})/g, "$1 ").trim();
+      }
+      return v.toString(base);
+    }
+
+    function allowedDigit(ch) {
+      const up = ch.toUpperCase();
+      const idx = DIGITS.indexOf(up);
+      return idx >= 0 && idx < state.base;
+    }
+
+    function updateDisabledKeys() {
+      // Disable digits not valid for base (ex: A-F in DEC, 8-9 in OCT, etc.)
+      const btns = keysEl.querySelectorAll("button.key");
+      btns.forEach(btn => {
+        const k = btn.dataset.k;
+        if (!k) return;
+        const isDigit = /^[0-9A-F]$/.test(k);
+        if (isDigit) {
+          btn.disabled = !allowedDigit(k);
+        }
+      });
+    }
+
+    function currentValueBigInt() {
+      try {
+        return toBigIntFromBase(state.input, state.base);
+      } catch {
+        return 0n;
+      }
+    }
+
+    function setInputFromBigInt(n) {
+      state.input = formatInBase(n, state.base).replace(/ /g, ""); // internal input no spaces
+    }
+
+    function updateLeftConversions() {
+      const n = currentValueBigInt();
+      valHex.textContent = formatInBase(n, 16);
+      valDec.textContent = formatInBase(n, 10);
+      valOct.textContent = formatInBase(n, 8);
+      valBin.textContent = formatInBase(n, 2);
+    }
+
+    function updateDisplay() {
+      // display with BIN spaced groups, others raw
+      const n = currentValueBigInt();
+      const shown = formatInBase(n, state.base);
+      displayEl.textContent = shown;
+
+      exprEl.textContent = state.tokens.join(" ");
+
+      maskInfoEl.textContent = `Unsigned ${state.bits}-bit`;
+      updateLeftConversions();
+      updateDisabledKeys();
+    }
+
+    function clearAll() {
+      state.input = "0";
+      state.tokens = [];
+      state.justEvaluated = false;
+      updateDisplay();
+    }
+
+    function clearEntry() {
+      state.input = "0";
+      state.justEvaluated = false;
+      updateDisplay();
+    }
+
+    function delOne() {
+      if (state.justEvaluated) return;
+      if (state.input.length <= 1) state.input = "0";
+      else state.input = state.input.slice(0, -1);
+      updateDisplay();
+    }
+
+    function appendDigit(d) {
+      const ch = d.toUpperCase();
+      if (!allowedDigit(ch)) return;
+
+      if (state.justEvaluated) {
+        state.tokens = [];
+        state.input = ch;
+        state.justEvaluated = false;
+        updateDisplay();
+        return;
+      }
+
+      if (state.input === "0") state.input = ch;
+      else state.input += ch;
+
+      updateDisplay();
+    }
+
+    // ---------- Expression Evaluation (Shunting-yard, BigInt) ----------
+    const OPS = {
+      "NOT": { prec: 6, assoc: "R", unary: true },
+      "NEG": { prec: 6, assoc: "R", unary: true }, // unary +/- (we keep but mask makes it unsigned anyway)
+      "LSH": { prec: 5, assoc: "L", unary: false },
+      "RSH": { prec: 5, assoc: "L", unary: false },
+      "*":   { prec: 4, assoc: "L" },
+      "/":   { prec: 4, assoc: "L" },
+      "%":   { prec: 4, assoc: "L" },
+      "+":   { prec: 3, assoc: "L" },
+      "-":   { prec: 3, assoc: "L" },
+      "AND": { prec: 2, assoc: "L" },
+      "XOR": { prec: 1, assoc: "L" },
+      "OR":  { prec: 0, assoc: "L" },
+    };
+
+    function isOp(t) { return OPS[t] !== undefined; }
+
+    function tokenizeForEval(tokens, lastNumber) {
+      // tokens are like ["123", "+", "AND", "(" ...] but numbers are stored as base-string
+      // we'll convert numbers to BigInt at eval time.
+      const out = [...tokens];
+      if (lastNumber !== null) out.push(lastNumber);
+      return out;
+    }
+
+    function toRPN(tokens) {
+      const output = [];
+      const stack = [];
+
+      for (const tok of tokens) {
+        if (tok === "(") {
+          stack.push(tok);
+          continue;
+        }
+        if (tok === ")") {
+          while (stack.length && stack[stack.length - 1] !== "(") output.push(stack.pop());
+          stack.pop(); // pop "("
+          continue;
+        }
+
+        if (!isOp(tok)) {
+          output.push(tok);
+          continue;
+        }
+
+        const o1 = OPS[tok];
+        while (stack.length && isOp(stack[stack.length - 1])) {
+          const top = stack[stack.length - 1];
+          const o2 = OPS[top];
+          const cond = (o1.assoc === "L" && o1.prec <= o2.prec) || (o1.assoc === "R" && o1.prec < o2.prec);
+          if (!cond) break;
+          output.push(stack.pop());
+        }
+        stack.push(tok);
+      }
+
+      while (stack.length) output.push(stack.pop());
+      return output;
+    }
+
+    function evalRPN(rpn) {
+      const st = [];
+      for (const tok of rpn) {
+        if (!isOp(tok)) {
+          const n = toBigIntFromBase(tok, state.base);
+          st.push(clampToWord(n));
+          continue;
+        }
+
+        if (tok === "NOT") {
+          const a = st.pop() ?? 0n;
+          st.push(clampToWord(~a));
+          continue;
+        }
+        if (tok === "NEG") {
+          const a = st.pop() ?? 0n;
+          st.push(clampToWord(-a));
+          continue;
+        }
+
+        const b = st.pop() ?? 0n;
+        const a = st.pop() ?? 0n;
+
+        let res = 0n;
+
+        switch (tok) {
+          case "+": res = a + b; break;
+          case "-": res = a - b; break;
+          case "*": res = a * b; break;
+          case "/":
+            res = (b === 0n) ? 0n : (a / b);
+            break;
+          case "%":
+            res = (b === 0n) ? 0n : (a % b);
+            break;
+          case "AND": res = a & b; break;
+          case "OR":  res = a | b; break;
+          case "XOR": res = a ^ b; break;
+          case "LSH": {
+            const shift = Number(b & 0xFFn);
+            res = a << BigInt(shift);
+            break;
+          }
+          case "RSH": {
+            const shift = Number(b & 0xFFn);
+            // unsigned right shift in BigInt world: just shift the masked value
+            res = clampToWord(a) >> BigInt(shift);
+            break;
+          }
+          default: res = b;
+        }
+        st.push(clampToWord(res));
+      }
+      return st.pop() ?? 0n;
+    }
+
+    function evaluateAll() {
+      // Evaluate (tokens + current input)
+      const all = tokenizeForEval(state.tokens, state.input);
+      const rpn = toRPN(all);
+      const res = evalRPN(rpn);
+      state.tokens = [];
+      setInputFromBigInt(res);
+      state.justEvaluated = true;
+      updateDisplay();
+    }
+
+    function pushNumberIfNeeded() {
+      // if last token is a number, we don't need to push again, we store numbers as strings
+      // We'll push current input as number token when operator is pressed.
+      state.tokens.push(state.input);
+    }
+
+    function pushOperator(op) {
+      // Replace operator if last token is operator (Windows-like behavior)
+      const last = state.tokens[state.tokens.length - 1];
+      if (isOp(last)) {
+        state.tokens[state.tokens.length - 1] = op;
+        return;
+      }
+      state.tokens.push(op);
+    }
+
+    // ---------- Actions ----------
+    function handleKey(k) {
+      if (!k) return;
+
+      if (k === "CLR") return clearAll();
+      if (k === "CE") return clearEntry();
+      if (k === "DEL") return delOne();
+
+      if (k === "=") return evaluateAll();
+
+      if (k === "(" || k === ")") {
+        if (k === "(") {
+          // If current input exists, auto multiply-like is NOT used here (programmer calc doesn't).
+          state.tokens.push("(");
+        } else {
+          // push current number then close
+          state.tokens.push(state.input);
+          state.tokens.push(")");
+          state.input = "0";
+        }
+        state.justEvaluated = false;
+        updateDisplay();
+        return;
+      }
+
+      if (k === "NOT") {
+        // unary on current input
+        const a = currentValueBigInt();
+        setInputFromBigInt(~a);
+        state.justEvaluated = false;
+        updateDisplay();
+        return;
+      }
+
+      if (k === "NEG") {
+        const a = currentValueBigInt();
+        setInputFromBigInt(-a);
+        state.justEvaluated = false;
+        updateDisplay();
+        return;
+      }
+
+      // digits
+      if (/^[0-9A-F]$/.test(k)) return appendDigit(k);
+
+      // operators / bitwise
+      if (isOp(k) || ["+","-","*","/","%","AND","OR","XOR","LSH","RSH"].includes(k)) {
+        // if user just evaluated and hits operator, continue with result
+        if (state.justEvaluated) state.justEvaluated = false;
+
+        // push current number
+        pushNumberIfNeeded();
+        // push operator
+        pushOperator(k);
+        // reset input
+        state.input = "0";
+        updateDisplay();
+        return;
+      }
+    }
+
+    // ---------- Base switching ----------
+    function setBase(newBase) {
+      const n = currentValueBigInt();
+      state.base = newBase;
+      // Re-encode input in new base so typing continues in that base
+      // (BIN internal strips spaces)
+      state.input = formatInBase(n, state.base).replace(/ /g, "");
+      state.justEvaluated = false;
+
+      // update active
+      [...basesEl.querySelectorAll(".baseRow")].forEach(r => {
+        r.classList.toggle("active", Number(r.dataset.base) === newBase);
+      });
+
+      updateDisplay();
+    }
+
+    // ---------- Word size switching ----------
+    function setBits(bits) {
+      state.bits = bits;
+      const n = currentValueBigInt();
+      setInputFromBigInt(n); // re-mask
+      [...wordSizesEl.querySelectorAll(".pill")].forEach(p => {
+        p.classList.toggle("active", Number(p.dataset.bits) === bits);
+      });
+      updateDisplay();
+    }
+
+    // ---------- Events ----------
+    basesEl.addEventListener("click", (e) => {
+      const row = e.target.closest(".baseRow");
+      if (!row) return;
+      setBase(Number(row.dataset.base));
+    });
+
+    wordSizesEl.addEventListener("click", (e) => {
+      const pill = e.target.closest(".pill");
+      if (!pill) return;
+      setBits(Number(pill.dataset.bits));
+    });
+
+    keysEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button.key");
+      if (!btn || btn.disabled) return;
+      handleKey(btn.dataset.k);
+    });
+
+    // keyboard support (basic)
+    window.addEventListener("keydown", (e) => {
+      const k = e.key;
+
+      if (k === "Escape") return clearAll();
+      if (k === "Backspace") return delOne();
+      if (k === "Enter" || k === "=") { e.preventDefault(); return evaluateAll(); }
+      if (k === "(" || k === ")") return handleKey(k);
+
+      // map operators
+      if (k === "+") return handleKey("+");
+      if (k === "-") return handleKey("-");
+      if (k === "*") return handleKey("*");
+      if (k === "/") return handleKey("/");
+      if (k === "%") return handleKey("%");
+
+      // digits / hex letters
+      const up = k.toUpperCase();
+      if (/^[0-9A-F]$/.test(up)) return appendDigit(up);
+    });
+
+    // Init
+    updateDisplay();
+    updateDisabledKeys();
+  </script>
+</body>
+</html>
